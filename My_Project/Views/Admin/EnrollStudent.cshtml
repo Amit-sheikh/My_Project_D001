@@ -1,0 +1,33 @@
+﻿@model My_Project.Models.Course
+
+@{
+    ViewData["Title"] = "Enroll Student";
+}
+
+<div class="container mt-5" style="max-width: 600px;">
+    <div class="card shadow border-0 rounded-3">
+        <div class="card-header bg-success text-white py-3">
+            <h4 class="mb-0 text-center">Enroll Student to Course</h4>
+        </div>
+        <div class="card-body p-4">
+            <h5 class="card-title text-success mb-3">Course: @Model?.CourseTitle</h5>
+            <p class="text-muted">Select a student from the dropdown list to enroll them into this course.</p>
+
+            <form asp-action="EnrollStudent" method="post">
+                <input type="hidden" name="courseId" value="@Model?.CourseID" />
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold">Select Student</label>
+                    <select name="studentId" class="form-select" required asp-items="ViewBag.Students">
+                        <option value="">-- Choose Student --</option>
+                    </select>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center">
+                    <a asp-action="Index" class="btn btn-secondary">Back to Dashboard</a>
+                    <button type="submit" class="btn btn-success px-4">Enroll Student</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

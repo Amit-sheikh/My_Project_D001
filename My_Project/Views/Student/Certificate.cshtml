@@ -1,0 +1,188 @@
+﻿@model My_Project.Models.Enrollment
+@{
+    ViewData["Title"] = "Course Certificate";
+    
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>Certificate - @Model.Student?.User?.FullName</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <style>
+            body {
+                background-color: #e9ecef;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                min-height: 100vh;
+                margin: 0;
+                font-family: 'Georgia', serif;
+            }
+
+            .certificate-wrapper {
+                background: #fff;
+                padding: 20px;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+                width: 100%;
+                max-width: 900px;
+                position: relative;
+            }
+
+            .certificate-border {
+                border: 10px solid #1a252f;
+                padding: 10px;
+            }
+
+            .certificate-inner {
+                border: 2px solid #2c3e50;
+                padding: 50px 40px;
+                text-align: center;
+                position: relative;
+                background-image: radial-gradient(circle, #ffffff 50%, #f8f9fa 100%);
+            }
+
+            .cert-header {
+                font-size: 2.8rem;
+                font-weight: bold;
+                color: #2c3e50;
+                text-transform: uppercase;
+                letter-spacing: 2px;
+                margin-bottom: 30px;
+            }
+
+            .cert-text {
+                font-size: 1.2rem;
+                color: #555;
+                margin-bottom: 20px;
+            }
+
+            .student-name {
+                font-size: 2.5rem;
+                font-weight: bold;
+                color: #d35400;
+                border-bottom: 2px solid #aaa;
+                display: inline-block;
+                padding: 0 20px 5px;
+                margin-bottom: 20px;
+            }
+
+            .course-name {
+                font-size: 1.8rem;
+                font-weight: bold;
+                color: #2980b9;
+                margin: 20px 0;
+            }
+
+            .cert-footer {
+                margin-top: 60px;
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-end;
+                padding: 0 30px;
+            }
+
+            .signature-box {
+                text-align: center;
+                width: 200px;
+            }
+
+            .signature-line {
+                border-top: 2px solid #2c3e50;
+                margin-bottom: 5px;
+            }
+
+            .signature-text {
+                font-size: 1rem;
+                font-weight: bold;
+                color: #2c3e50;
+            }
+
+            .badge-id {
+                position: absolute;
+                bottom: 20px;
+                left: 50%;
+                transform: translateX(-50%);
+                font-size: 0.85rem;
+                color: #7f8c8d;
+                letter-spacing: 1px;
+            }
+
+            
+            @@media print {
+                body {
+                    background: none;
+                    margin: 0;
+                    padding: 0;
+                    align-items: flex-start;
+                }
+
+                .certificate-wrapper {
+                    box-shadow: none;
+                    max-width: 100%;
+                    padding: 0;
+                }
+
+                .no-print {
+                    display: none !important;
+                }
+            }
+    </style>
+</head>
+<body>
+
+    <div class="text-center position-fixed top-0 w-100 p-3 no-print" style="background: rgba(0,0,0,0.8); z-index: 1000;">
+        <button onclick="window.print()" class="btn btn-success btn-lg fw-bold me-2 shadow">
+            🖨️ Print / Save as PDF
+        </button>
+        <a href="javascript:history.back()" class="btn btn-light btn-lg fw-bold shadow">
+            Go Back
+        </a>
+    </div>
+
+    <div class="certificate-wrapper mt-5 mt-md-0">
+        <div class="certificate-border">
+            <div class="certificate-inner">
+
+                <h1 class="cert-header">Certificate of Completion</h1>
+                <h2>
+                    <i class="bi bi-book-half text-info me-2"></i>TMS
+                </h2>
+                <h1>Smart Online Tuition Management System</h1>
+
+                <p class="cert-text">This is to proudly certify that</p>
+
+                <div class="student-name">@Model.Student?.User?.FullName</div>
+
+                <p class="cert-text">has successfully completed the comprehensive course</p>
+
+                <div class="course-name">"@Model.Course?.CourseTitle"</div>
+
+                <p class="cert-text">offered by Tuition Management System.</p>
+
+                <div class="cert-footer">
+                    <div class="signature-box">
+                        <div class="signature-line"></div>
+                        <div class="signature-text">@(Model.Course?.Teacher?.User?.FullName ?? "Instructor")</div>
+                        <div class="text-muted small">Course Instructor</div>
+                    </div>
+
+                    <div class="signature-box">
+                        <div class="signature-line"></div>
+                        <div class="signature-text">System Admin</div>
+                        <div class="text-muted small">TMS Director</div>
+                    </div>
+                </div>
+
+                <div class="badge-id">
+                    <strong>Issue Date:</strong> @(Model.CompletedDate.HasValue ? Model.CompletedDate.Value.ToString("dd MMM, yyyy") : "N/A") &nbsp;|&nbsp;
+                    <strong>Verification ID:</strong> @Model.CertificateID
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

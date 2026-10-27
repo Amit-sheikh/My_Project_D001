@@ -1,0 +1,62 @@
+﻿@model My_Project.Models.Enrollment
+@{
+    ViewData["Title"] = "Verify Certificate";
+}
+<div class="container mt-5" style="max-width: 600px;">
+    <div class="card shadow-sm border-0 rounded-3 mb-4">
+        <div class="card-body p-4 text-center">
+            <h3 class="fw-bold text-primary mb-3"><i class="bi bi-patch-check-fill me-2"></i>Verify Certificate</h3>
+            <p class="text-muted mb-4">Enter the unique Certificate ID to verify its authenticity.</p>
+
+            <form asp-action="VerifyCertificate" method="post" class="d-flex gap-2">
+                <input type="text" name="certificateId" class="form-control form-control-lg" placeholder="e.g. TMS-CERT-2026-0001" required />
+                <button type="submit" class="btn btn-primary btn-lg px-4">Verify</button>
+            </form>
+
+            @if (ViewBag.Error != null)
+            {
+                <div class="alert alert-danger mt-3 mb-0">@ViewBag.Error</div>
+            }
+        </div>
+    </div>
+
+    @if (Model != null)
+    {
+        <div class="card shadow border-success border-2 rounded-3">
+            <div class="card-header bg-success text-white text-center py-3">
+                <h4 class="mb-0 fw-bold"><i class="bi bi-check-circle-fill me-2"></i>Verified Successfully!</h4>
+            </div>
+            <div class="card-body p-4">
+                <table class="table table-borderless mb-0">
+                    <tbody>
+                        <tr>
+                            <td class="text-muted fw-bold" style="width: 40%;">Student Name:</td>
+                            <td class="fw-bold fs-5">Smart Online Tuition Management System</td>
+                        </tr>
+
+                        <tr>
+                            <td class="text-muted fw-bold" style="width: 40%;">Student Name:</td>
+                            <td class="fw-bold fs-5">@Model.Student?.User?.FullName</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted fw-bold">Course Completed:</td>
+                            <td class="text-primary fw-bold">@Model.Course?.CourseTitle</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted fw-bold">Instructor:</td>
+                            <td>@(Model.Course?.Teacher?.User?.FullName ?? "N/A")</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted fw-bold">Issue Date:</td>
+                            <td>@(Model.CompletedDate.HasValue ? Model.CompletedDate.Value.ToString("dd MMM yyyy") : "N/A")</td>
+                        </tr>
+                        <tr class="border-top">
+                            <td class="text-muted fw-bold pt-3">Certificate ID:</td>
+                            <td class="pt-3"><span class="badge bg-dark fs-6">@Model.CertificateID</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>

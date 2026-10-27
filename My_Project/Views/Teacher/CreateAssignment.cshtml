@@ -1,0 +1,41 @@
+﻿@{
+    ViewData["Title"] = "Create Assignment";
+    var course = ViewBag.Course as My_Project.Models.Course;
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header bg-success text-white">
+                <h4>Create Assignment: @course?.CourseTitle</h4>
+            </div>
+            <div class="card-body">
+                <form asp-action="CreateAssignment" method="post">
+                    <input type="hidden" name="courseId" value="@course?.CourseID" />
+
+                    <div class="mb-3">
+                        <label class="form-label">Assignment Title</label>
+                        <input type="text" name="title" class="form-control" placeholder="e.g. Assignment 1" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Description / Instructions</label>
+                        <textarea name="description" class="form-control" rows="3" placeholder="Write instructions..."></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Due Date</label>
+                        <input type="datetime-local" name="dueDate" class="form-control" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Total Marks</label>
+                        <input type="number" name="totalMarks" class="form-control" value="100" required />
+                    </div>
+
+                    <button type="submit" class="btn btn-success w-100">Publish Assignment</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,83 @@
+﻿@model IEnumerable<My_Project.Models.Assignment>
+
+@{
+    ViewData["Title"] = "Assignments";
+    var course = ViewBag.Course as My_Project.Models.Course;
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold">Course Assignments</h2>
+            @if (course != null)
+            {
+                <p class="text-muted mb-0">Course: <strong>@course.CourseTitle</strong></p>
+            }
+        </div>
+        <a asp-controller="Student" asp-action="Index" class="btn btn-outline-secondary">Back to Dashboard</a>
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="row">
+            @foreach (var assignment in Model)
+            {
+                var submission = assignment.Submissions?.FirstOrDefault();
+
+                <div class="col-md-6 mb-4">
+                    <div class="card shadow-sm border-0 h-100">
+                        <div class="card-body">
+                            <h5 class="card-title fw-bold text-primary">@assignment.Title</h5>
+                            <p class="card-text text-muted">@assignment.Description</p>
+                            <p class="mb-2"><strong>Due Date:</strong> @assignment.DueDate.ToString("MMM dd, yyyy - hh:mm tt")</p>
+
+                            <hr />
+
+                            @if (submission != null)
+                            {
+                                <div class="mb-2">
+                                    <span class="badge bg-success">Submitted</span>
+                                    <small class="text-muted ms-2">On: @submission.SubmittedAt.ToString("MMM dd, yyyy")</small>
+                                </div>
+
+                                @if (submission.ObtainedMarks.HasValue)
+                                {
+                                    <div class="alert alert-success py-2 px-3 mt-2 mb-0">
+                                        <div class="fw-bold">Obtained Marks: @submission.ObtainedMarks</div>
+                                        @if (!string.IsNullOrEmpty(submission.Feedback))
+                                        {
+                                            <small class="d-block mt-1"><strong>Teacher Feedback:</strong> @submission.Feedback</small>
+                                        }
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="alert alert-warning py-2 px-3 mt-2 mb-0">
+                                        <small class="fw-bold">Status: Evaluation Pending (Teacher has not graded yet)</small>
+                                    </div>
+                                }
+                            }
+                            else
+                            {
+                                <form asp-action="SubmitAssignment" method="post">
+                                    <input type="hidden" name="assignmentId" value="@assignment.AssignmentID" />
+                                    <div class="mb-2">
+                                        <label class="form-label fw-semibold">Submission Link (Google Drive / GitHub)</label>
+                                        <input type="url" name="submissionFileLink" class="form-control form-control-sm" placeholder="https://..." required />
+                                    </div>
+                                    <button type="submit" class="btn btn-sm btn-primary w-100">Submit Assignment</button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info text-center py-4">
+            No assignments have been published for this course yet.
+        </div>
+    }
+</div>

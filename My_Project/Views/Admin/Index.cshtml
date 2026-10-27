@@ -1,0 +1,77 @@
+﻿@model IEnumerable<My_Project.Models.Course>
+
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold">Admin Dashboard</h2>
+        <div>
+            <a asp-action="CreateCourse" class="btn btn-primary rounded-pill px-4">Create New Course</a>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show shadow-sm mb-4" role="alert">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- Course Management Table -->
+    <div class="card shadow-sm border-0 rounded-3">
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0 fw-bold text-secondary">Course Management</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th class="ps-3">Course Title</th>
+                            <th>Description</th>
+                            <th>Fee</th>
+                            <th>Assigned Teacher</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            foreach (var course in Model)
+                            {
+                                <tr>
+                                    <td class="ps-3 fw-semibold">@course.CourseTitle</td>
+                                    <td>@course.Description</td>
+                                    <td>৳ @course.Fee.ToString("F2")</td>
+                                    <td>
+                                        @if (course.Teacher != null && course.Teacher.User != null)
+                                        {
+                                            <span class="badge bg-info text-dark fw-normal px-2 py-1">@course.Teacher.User.FullName</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning text-dark fw-normal px-2 py-1">Not Assigned</span>
+                                        }
+                                    </td>
+                                    <td class="text-center">
+                                        <a asp-action="AssignTeacher" asp-route-courseId="@course.CourseID" class="btn btn-sm btn-outline-primary me-1">Assign Teacher</a>
+                                        <a asp-action="EnrollStudent" asp-route-courseId="@course.CourseID" class="btn btn-sm btn-outline-success">Enroll Student</a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">No courses available.</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

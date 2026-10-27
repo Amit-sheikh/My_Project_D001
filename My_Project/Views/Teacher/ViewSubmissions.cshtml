@@ -1,0 +1,95 @@
+﻿@model IEnumerable<My_Project.Models.Submission>
+
+@{
+    ViewData["Title"] = "Student Submissions";
+    var assignment = ViewBag.Assignment as My_Project.Models.Assignment;
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold mb-1">Student Submissions</h3>
+            <p class="text-muted mb-0">Assignment: <strong>@assignment?.Title</strong> | Course: <strong>@assignment?.Course?.CourseTitle</strong></p>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary px-4">Back to Dashboard</a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show mb-4 shadow-sm" role="alert">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="card shadow-sm border-0 rounded-3">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th class="ps-3">Student Name</th>
+                            <th>Submitted At</th>
+                            <th>Submission Link</th>
+                            <th>Current Status</th>
+                            <th style="min-width: 300px;">Give / Update Grade</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td class="ps-3 fw-bold">@item.Student?.User?.FullName</td>
+                                    <td>@item.SubmittedAt.ToString("MMM dd, yyyy - hh:mm tt")</td>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(item.SubmissionFileLink))
+                                        {
+                                            <a href="@item.SubmissionFileLink" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill px-3">View File 🔗</a>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">No Link</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (item.ObtainedMarks.HasValue)
+                                        {
+                                            <span class="badge bg-success fs-6">@item.ObtainedMarks Marks</span>
+                                            @if (!string.IsNullOrEmpty(item.Feedback))
+                                            {
+                                                <br />
+                                
+                                                <small class="text-muted">Feedback: @item.Feedback</small>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning text-dark">Pending</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <form asp-action="GradeSubmission" method="post" class="d-flex gap-2">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="submissionId" value="@item.SubmissionID" />
+                                            <input type="number" name="obtainedMarks" value="@item.ObtainedMarks" placeholder="Marks" class="form-control form-control-sm" style="width: 85px;" required />
+                                            <input type="text" name="feedback" value="@item.Feedback" placeholder="Feedback (Optional)" class="form-control form-control-sm" style="width: 170px;" />
+                                            <button type="submit" class="btn btn-sm btn-primary px-3">Save</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">No student has submitted this assignment yet.</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

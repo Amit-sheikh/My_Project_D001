@@ -1,0 +1,79 @@
+﻿@model IEnumerable<My_Project.Models.Enrollment>
+@{
+    ViewData["Title"] = "Student Dashboard";
+    var coursePayments = ViewBag.CoursePayments as Dictionary<int, int>;
+}
+<div class="container mt-4">
+    <h2 class="mb-4 fw-bold">My Enrolled Courses</h2>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="row">
+        @if (Model != null && !Model.Any())
+        {
+            <div class="col-12">
+                <div class="alert alert-warning shadow-sm">You are not enrolled in any course yet.</div>
+            </div>
+        }
+        else if (Model != null)
+        {
+            @foreach (var item in Model)
+            {
+                <div class="col-md-6 mb-4">
+                    <div class="card shadow-sm border-info h-100">
+                        <div class="card-body d-flex flex-column">
+                            <h4 class="card-title text-dark fw-bold">@item.Course?.CourseTitle</h4>
+                            <p class="card-text text-muted mb-2">Instructor: @(item.Course?.Teacher?.User?.FullName ?? "N/A")</p>
+                            <p class="mb-3">
+                                <strong>Status:</strong>
+                                @if (item.Status == "Active")
+                                {
+                                    <span class="badge bg-success">Approved / Active</span>
+                                }
+                                else if (item.Status == "Completed")
+                                {
+                                    <span class="badge bg-info text-dark">Course Completed</span>
+                                }
+                            </p>
+                            <hr class="mt-auto" />
+                            <div class="d-flex flex-wrap gap-2">
+                                @if (item.Status == "Active" || item.Status == "Completed")
+                                {
+                                    <a asp-action="ClassLinks" asp-route-courseId="@item.CourseID" class="btn btn-sm btn-primary">
+                                        Live Class Links
+                                    </a>
+                                    <a asp-action="Assignments" asp-route-courseId="@item.CourseID" class="btn btn-sm btn-success">
+                                        Assignments
+                                    </a>
+                                    <a asp-action="MyAttendance" asp-route-courseId="@item.CourseID" class="btn btn-sm btn-outline-secondary">
+                                        View Attendance
+                                    </a>
+
+                                    @if (coursePayments != null && coursePayments.ContainsKey(item.CourseID))
+                                    {
+                                        <a asp-action="DownloadInvoice" asp-route-paymentId="@coursePayments[item.CourseID]" class="btn btn-sm btn-outline-info">
+                                            <i class="bi bi-receipt"></i> Invoice
+                                        </a>
+                                    }
+
+                                    @if (item.Status == "Completed")
+                                    {
+                                        <a asp-action="Certificate" asp-route-id="@item.EnrollmentID" class="btn btn-sm btn-warning fw-bold text-dark w-100 mt-2">
+                                            <i class="bi bi-mortarboard-fill"></i> View Certificate
+                                        </a>
+                                    }
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+</div>

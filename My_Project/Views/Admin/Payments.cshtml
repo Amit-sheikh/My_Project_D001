@@ -1,0 +1,52 @@
+﻿@model IEnumerable<My_Project.Models.Payment>
+@{
+    ViewData["Title"] = "Payment History";
+}
+<div class="container mt-4">
+    <h2 class="mb-4 fw-bold text-primary">Student Payment History</h2>
+
+    <div class="card shadow border-0 rounded-3">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th class="ps-3">Student Name</th>
+                            <th>Course Title</th>
+                            <th>Amount</th>
+                            <th>Gateway</th>
+                            <th>TrxID</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td class="ps-3 fw-bold">@item.Student?.User?.FullName</td>
+                                    <td>@item.Course?.CourseTitle</td>
+                                    <td>৳@item.AmountPaid</td>
+                                    <td><code>@item.SenderPhoneNumber</code></td>
+                                    <td><span class="badge bg-secondary">@item.TransactionID</span></td>
+                                    <td>@item.PaymentDate.ToString("dd MMM yyyy, hh:mm tt")</td>
+                                    <td>
+                                        <span class="badge bg-success">@item.PaymentStatus</span>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center py-4 text-muted">No payment records found.</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

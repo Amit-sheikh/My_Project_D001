@@ -1,0 +1,57 @@
+﻿@model My_Project.Models.Assignment
+@{
+    ViewData["Title"] = "Create Assignment";
+    var course = ViewBag.Course as My_Project.Models.Course;
+}
+
+<div class="container mt-4" style="max-width: 600px;">
+    <div class="card shadow border-0 rounded-3">
+        <div class="card-header bg-primary text-white py-3">
+            <h4 class="mb-0 fw-bold">Create Assignment</h4>
+            @if (course != null)
+            {
+                <small class="text-white-50">Course: @course.CourseTitle</small>
+            }
+        </div>
+        <div class="card-body p-4">
+            <form asp-action="Create" method="post">
+                <input type="hidden" asp-for="CourseID" />
+
+                <div class="mb-3">
+                    <label asp-for="Title" class="form-label fw-bold">Assignment Title</label>
+                    <input asp-for="Title" class="form-control" placeholder="e.g. Assignment 1 - Basic Concepts" required />
+                    <span asp-validation-for="Title" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label fw-bold">Description / Instructions</label>
+                    <textarea asp-for="Description" class="form-control" rows="4" placeholder="Enter assignment details..."></textarea>
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
+
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Due Date</label>
+                        <input type="date" name="dueDateOnly" class="form-control" value="@DateTime.Now.AddDays(7).ToString("yyyy-MM-dd")" required />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Due Time</label>
+                        <input type="time" name="dueTimeOnly" class="form-control" value="23:59" required />
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between mt-4">
+                    <a asp-controller="Teacher" asp-action="Index" class="btn btn-outline-secondary px-4">Cancel</a>
+                    <button type="submit" class="btn btn-primary px-4">Create Assignment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

@@ -1,0 +1,85 @@
+﻿@model IEnumerable<My_Project.Models.Enrollment>
+@{
+    ViewData["Title"] = "Students in " + ViewBag.CourseTitle;
+}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold text-primary">Students Enrolled in: <span class="text-dark">@ViewBag.CourseTitle</span></h2>
+        <a asp-action="Students" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Courses
+        </a>
+    </div>
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    <div class="card shadow border-0 rounded-3">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Student Name</th>
+                            <th>Email</th>
+                            <th>Enrollment Date</th>
+                            <th>Status & Cert ID</th>
+                            <th class="text-center">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td class="fw-bold">@item.Student?.User?.FullName</td>
+                                    <td>@item.Student?.User?.Email</td>
+                                    <td>@item.EnrollmentDate.ToString("dd MMM yyyy")</td>
+                                    <td>
+                                        @if (item.Status == "Active")
+                                        {
+                                            <span class="badge bg-success">Active</span>
+                                        }
+                                        else if (item.Status == "Completed")
+                                        {
+                                            <span class="badge bg-info text-dark">Completed</span><br />
+                                            <small class="text-muted fw-bold">@item.CertificateID</small>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning text-dark">@item.Status</span>
+                                        }
+                                    </td>
+                                    <td class="text-center">
+                                        @if (item.Status != "Completed")
+                                        {
+                                            <form asp-action="CompleteEnrollment" method="post" onsubmit="return confirm('Mark this student as Completed and generate certificate?');" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@item.EnrollmentID" />
+                                                <button type="submit" class="btn btn-sm btn-outline-success me-1">Mark Completed</button>
+                                            </form>
+                                        }
+                                        <form asp-action="DeleteEnrollment" method="post" onsubmit="return confirm('Are you sure you want to remove this student from the course?');" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@item.EnrollmentID" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center py-4 text-muted">No students enrolled yet.</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

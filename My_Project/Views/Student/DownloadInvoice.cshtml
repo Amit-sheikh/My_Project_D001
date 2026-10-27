@@ -1,0 +1,81 @@
+﻿@model My_Project.Models.Payment
+
+@{
+    ViewData["Title"] = "Payment Invoice";
+}
+
+<div class="container my-5">
+    <div class="card shadow-lg border-0 p-4" id="invoiceArea">
+      
+        <div class="row border-bottom pb-4 mb-4 align-items-center">
+            <div class="col-md-6">
+                <h2 class="text-primary fw-bold">COURSE INVOICE</h2>
+                <p class="text-muted mb-0">Official Payment Receipt</p>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <h5 class="fw-bold">My Project Platform</h5>
+                <p class="text-muted mb-0">Online Learning Management System</p>
+                <p class="text-muted mb-0">Email: support@myproject.com</p>
+            </div>
+        </div>
+
+        
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <h6 class="fw-bold text-secondary">Billed To:</h6>
+                <p class="mb-1"><strong>Name:</strong> @Model.Student?.User?.FullName</p>
+                <p class="mb-1"><strong>Email:</strong> @Model.Student?.User?.Email</p>
+                <p class="mb-1"><strong>Student ID:</strong> @Model.StudentID</p>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <h6 class="fw-bold text-secondary">Invoice Details:</h6>
+                <p class="mb-1"><strong>Transaction ID:</strong> <span class="text-dark fw-bold">@Model.TransactionID</span></p>
+                <p class="mb-1"><strong>Payment Date:</strong> @Model.PaymentDate.ToString("dd MMM yyyy, hh:mm tt")</p>
+                <p class="mb-1"><strong>Status:</strong> <span class="badge bg-success">@Model.PaymentStatus</span></p>
+            </div>
+        </div>
+
+        
+        <div class="table-responsive mb-4">
+            <table class="table table-bordered align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Course Title</th>
+                        <th>Gateway / Method</th>
+                        <th class="text-end">Amount Paid</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            <strong>@Model.Course?.CourseTitle</strong>
+                            <br><small class="text-muted">Online Certification Course</small>
+                        </td>
+                        <td>@Model.SenderPhoneNumber</td>
+                        <td class="text-end fw-bold">৳@Model.AmountPaid</td>
+                    </tr>
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="2" class="text-end fw-bold">Total:</td>
+                        <td class="text-end fw-bold text-primary fs-5">৳@Model.AmountPaid</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+      
+        <div class="text-center text-muted mt-4 border-top pt-3">
+            <p class="mb-0">This is a computer-generated invoice and does not require a physical signature.</p>
+            <p class="mb-0">Thank you for learning with us!</p>
+        </div>
+    </div>
+
+    
+    <div class="text-center mt-4">
+        <button onclick="window.print()" class="btn btn-primary px-4 me-2">
+            <i class="fas fa-print"></i> Print / Download PDF
+        </button>
+        <a asp-action="Index" class="btn btn-secondary px-4">Back to Dashboard</a>
+    </div>
+</div>

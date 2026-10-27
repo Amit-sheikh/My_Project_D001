@@ -1,0 +1,184 @@
+﻿@model IEnumerable<My_Project.Models.Course>
+@{
+    ViewData["Title"] = "Teacher Dashboard";
+    var onlineClasses = ViewBag.OnlineClasses as List<My_Project.Models.OnlineClass> ?? new List<My_Project.Models.OnlineClass>();
+}
+
+<div class="container mt-4">
+    <h2 class="fw-bold mb-4">Teacher Dashboard</h2>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show shadow-sm mb-4" role="alert">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm mb-4" role="alert">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+   
+    <h4 class="fw-semibold mb-3">Assigned Courses</h4>
+    <div class="row mb-5">
+        @if (Model != null && Model.Any())
+        {
+            foreach (var course in Model)
+            {
+                <div class="col-md-6 mb-3">
+                    <div class="card shadow-sm border-primary rounded-3 h-100">
+                        <div class="card-body">
+                            <h4 class="card-title text-primary fw-bold">@course.CourseTitle</h4>
+                            <p class="card-text text-muted mb-3">
+                                @(string.IsNullOrEmpty(course.Description) ? "No description provided." : course.Description)
+                            </p>
+
+                            
+                            <div class="p-3 bg-light rounded border border-info mb-3">
+                                <p class="mb-1 text-dark"><i class="bi bi-calendar-check me-2"></i><strong>Start Date:</strong> @(course.StartDate.HasValue ? course.StartDate.Value.ToString("dd/MM/yyyy") : "TBA")</p>
+                                <p class="mb-1 text-dark"><i class="bi bi-clock-history me-2"></i><strong>Routine:</strong> @(string.IsNullOrEmpty(course.Schedule) ? "Not set" : course.Schedule)</p>
+                                <button type="button" class="btn btn-sm btn-info text-white mt-2 px-3 rounded-pill" data-bs-toggle="modal" data-bs-target="#syllabusModal-@course.CourseID">
+                                    📄 View Course Content
+                                </button>
+                            </div>
+
+                            <hr />
+
+                            
+                            @if (course.Assignments != null && course.Assignments.Any())
+                            {
+                                <div class="mb-3">
+                                    <h6 class="fw-bold text-secondary mb-2">Course Assignments:</h6>
+                                    <ul class="list-group list-group-flush border rounded-2">
+                                        @foreach (var assign in course.Assignments)
+                                        {
+                                            <li class="list-group-item d-flex justify-content-between align-items-center py-2 px-3">
+                                                <div>
+                                                    <span class="fw-semibold">@assign.Title</span>
+                                                    <br />
+                                                    <small class="text-muted">Due: @assign.DueDate.ToString("dd/MM/yyyy hh:mm tt")</small>
+                                                </div>
+                                                <a asp-controller="Teacher" asp-action="ViewSubmissions" asp-route-assignmentId="@assign.AssignmentID" class="btn btn-sm btn-info text-white rounded-pill px-3">
+                                                    View Submissions 📄
+                                                </a>
+                                            </li>
+                                        }
+                                    </ul>
+                                </div>
+                            }
+
+                            
+                            <div class="d-flex gap-2 flex-wrap mt-auto">
+                                @if (course.IsCompleted)
+                                {
+                                    <span class="badge bg-success p-2 w-100 text-center fs-6">
+                                        <i class="bi bi-check-circle-fill me-1"></i> This Course is Completed
+                                    </span>
+                                }
+                                else
+                                {
+                                    <a asp-action="CreateClass" asp-route-courseId="@course.CourseID" class="btn btn-outline-primary btn-sm rounded-pill px-3">
+                                        + Schedule Class & Link
+                                    </a>
+                                    <a asp-controller="Assignment" asp-action="Create" asp-route-courseId="@course.CourseID" class="btn btn-outline-success btn-sm rounded-pill px-3">
+                                        + Create Assignment
+                                    </a>
+                                }
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Course Content Modal -->
+                <div class="modal fade" id="syllabusModal-@course.CourseID" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered modal-lg">
+                        <div class="modal-content border-0 shadow">
+                            <div class="modal-header bg-info text-white">
+                                <h5 class="modal-title fw-bold">Syllabus: @course.CourseTitle</h5>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body p-4">
+                                <h6 class="fw-bold border-bottom pb-2 text-primary">Topics to Cover</h6>
+                                <div class="bg-light p-3 rounded text-dark" style="white-space: pre-wrap; font-size: 0.95rem;">@(string.IsNullOrEmpty(course.CourseContent) ? "No syllabus provided by admin." : course.CourseContent)</div>
+                            </div>
+                            <div class="modal-footer bg-light">
+                                <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Close</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="col-12">
+                <div class="alert alert-info shadow-sm">
+                    You are not assigned to any course yet.
+                </div>
+            </div>
+        }
+    </div>
+
+    
+    <h4 class="fw-semibold mb-3">Scheduled Classes & Attendance</h4>
+    <div class="card shadow-sm border-0 rounded-3 mb-5">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th class="ps-3">Course</th>
+                            <th>Class Topic / Title</th>
+                            <th>Schedule Time</th>
+                            <th>Meeting Link</th>
+                            <th class="text-center">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (onlineClasses.Any())
+                        {
+                            foreach (var item in onlineClasses)
+                            {
+                                <tr>
+                                    <td class="ps-3 fw-semibold text-primary">@(item.Course?.CourseTitle ?? "N/A")</td>
+                                    <td>@item.ClassTitle</td>
+                                    <td>@item.ClassSchedule.ToString("dd/MM/yyyy hh:mm tt")</td>
+                                    <td>
+                                        <a href="@item.MeetingLink" target="_blank" class="btn btn-sm btn-link text-decoration-none">Join Link</a>
+                                    </td>
+                                    <td class="text-center">
+                                        
+                                        @if (item.Attendances != null && item.Attendances.Any())
+                                        {
+                                            <a asp-action="TakeAttendance" asp-route-classId="@item.ClassID" class="btn btn-sm btn-info text-white px-3 rounded-pill">
+                                                ✅ View / Edit Attendance
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <a asp-action="TakeAttendance" asp-route-classId="@item.ClassID" class="btn btn-sm btn-success px-3 rounded-pill">
+                                                Take Attendance
+                                            </a>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">No classes scheduled yet. Click "+ Schedule Class & Link" to create one.</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

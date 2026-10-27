@@ -1,0 +1,47 @@
+﻿@model IEnumerable<My_Project.Models.OnlineClass>
+
+@{
+    ViewData["Title"] = "Class Links";
+    var course = ViewBag.Course as My_Project.Models.Course;
+}
+
+<div class="card shadow">
+    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+        <h4>Class Links: @course?.CourseTitle</h4>
+        <a asp-action="Index" class="btn btn-sm btn-light">Back to Courses</a>
+    </div>
+    <div class="card-body">
+        <table class="table table-bordered align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Topic</th>
+                    <th>Schedule</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.ClassTitle</td>
+                            <td>@item.ClassSchedule.ToString("dd MMM yyyy, hh:mm tt")</td>
+                            <td>
+                                <a href="@item.MeetingLink" target="_blank" class="btn btn-sm btn-success">
+                                    Join Class
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="3" class="text-center text-muted">No class scheduled yet.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

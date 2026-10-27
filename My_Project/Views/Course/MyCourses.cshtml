@@ -1,0 +1,40 @@
+﻿@model IEnumerable<My_Project.Models.Enrollment>
+
+@{
+    ViewData["Title"] = "My Enrolled Courses";
+}
+
+<h2 class="mb-4">My Enrolled Courses</h2>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        You have not enrolled in any courses yet. <a asp-action="Index">View Courses</a>
+    </div>
+}
+else
+{
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>Course Title</th>
+                <th>Teacher</th>
+                <th>Fee</th>
+                <th>Enrollment Date</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Course?.CourseTitle</td>
+                    <td>@(item.Course?.Teacher?.User?.FullName ?? "Not Assigned")</td>
+                    <td>$@item.Course?.Fee</td>
+                    <td>@item.EnrollmentDate.ToShortDateString()</td>
+                    <td><span class="badge bg-success">@item.Status</span></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

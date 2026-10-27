@@ -1,0 +1,45 @@
+﻿@model My_Project.Models.OnlineClass
+@{
+    ViewData["Title"] = "Schedule Class";
+}
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0 rounded-3">
+            <div class="card-header bg-primary text-white py-3">
+                <h5 class="mb-0 fw-bold">Schedule Class: @ViewBag.CourseTitle</h5>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="CreateClass" method="post">
+                    <input type="hidden" name="courseId" value="@ViewBag.CourseID" />
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Class Topic / Title</label>
+                        <input asp-for="ClassTitle" class="form-control" placeholder="e.g. Introduction to Controller" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Meeting Link (Google Meet / Zoom)</label>
+                        <input asp-for="MeetingLink" class="form-control" placeholder="https://meet.google.com/xyz-abc-def" required />
+                    </div>
+
+                    <!-- Date & Time Input Field -->
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Class Date</label>
+                            <input type="date" name="classDate" class="form-control" value="@DateTime.Now.ToString("yyyy-MM-dd")" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Class Time</label>
+                            <input type="time" name="classTime" class="form-control" value="20:00" required />
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 fw-semibold mt-3 py-2 rounded-2">
+                        Schedule Class
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

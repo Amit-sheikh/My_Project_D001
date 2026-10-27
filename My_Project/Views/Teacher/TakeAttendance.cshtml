@@ -1,0 +1,105 @@
+﻿@model IEnumerable<My_Project.Models.Student>
+@{
+    ViewData["Title"] = "Take Attendance";
+    var onlineClass = ViewBag.OnlineClass as My_Project.Models.OnlineClass;
+    var existingAttendances = ViewBag.ExistingAttendances as List<My_Project.Models.Attendance> ?? new List<My_Project.Models.Attendance>();
+
+   
+    bool hasAttendance = existingAttendances.Any();
+    int totalStudents = Model?.Count() ?? 0;
+    int presentCount = existingAttendances.Count(a => a.IsPresent);
+    int absentCount = existingAttendances.Count(a => !a.IsPresent);
+}
+
+<div class="container mt-4" style="max-width: 800px;">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold mb-1">@(hasAttendance ? "View / Edit Attendance" : "Take Attendance")</h3>
+            <p class="text-muted mb-0">Class: <strong>@onlineClass?.ClassTitle</strong> | Course: <strong>@onlineClass?.Course?.CourseTitle</strong></p>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary px-4">Back to Dashboard</a>
+    </div>
+
+   
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    
+    @if (hasAttendance)
+    {
+        <div class="alert alert-info shadow-sm d-flex justify-content-between align-items-center">
+            <div>
+                <strong><i class="bi bi-check-circle-fill text-success me-1"></i> Attendance has already been submitted for this class.</strong>
+            </div>
+            <div class="badge bg-white text-dark border p-2 fs-6">
+                Total: @totalStudents | Present: <span class="text-success">@presentCount</span> | Absent: <span class="text-danger">@absentCount</span>
+            </div>
+        </div>
+    }
+
+    <form asp-action="TakeAttendance" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="classId" value="@onlineClass?.ClassID" />
+
+        <div class="card shadow-sm border-0 rounded-3">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-dark">
+                            <tr>
+                                <th class="ps-3">Student Name</th>
+                                <th>Email</th>
+                                <th class="text-center">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null && Model.Any())
+                            {
+                                foreach (var student in Model)
+                                {
+                                    var currentAttendance = existingAttendances.FirstOrDefault(a => a.StudentID == student.StudentID);
+                                    var isPresent = currentAttendance == null || currentAttendance.IsPresent;
+
+                                    <tr>
+                                        <td class="ps-3 fw-bold">@student.User?.FullName</td>
+                                        <td>@student.User?.Email</td>
+                                        <td class="text-center">
+                                            <div class="btn-group" role="group">
+                                                <input type="radio" class="btn-check" name="attendanceStatus[@student.StudentID]" id="present_@student.StudentID" value="Present" @(isPresent ? "checked" : "")>
+                                                <label class="btn btn-outline-success btn-sm px-3" for="present_@student.StudentID">Present</label>
+
+                                                <input type="radio" class="btn-check" name="attendanceStatus[@student.StudentID]" id="absent_@student.StudentID" value="Absent" @(!isPresent ? "checked" : "")>
+                                                <label class="btn btn-outline-danger btn-sm px-3" for="absent_@student.StudentID">Absent</label>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="3" class="text-center text-muted py-4">No students are enrolled in this course yet.</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            @if (Model != null && Model.Any())
+            {
+                <div class="card-footer bg-white p-3 text-end">
+                   
+                    <button type="submit" class="btn @(hasAttendance ? "btn-primary" : "btn-success") px-5 fw-bold">
+                        @(hasAttendance ? "Update Attendance" : "Save Attendance")
+                    </button>
+                </div>
+            }
+        </div>
+    </form>
+</div>
